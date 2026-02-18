@@ -9,6 +9,10 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.Rebar;
+using System.Windows.Forms.DataVisualization.Charting;
+using Excel = Microsoft.Office.Interop.Excel;
+using Word = Microsoft.Office.Interop.Word;
+using Microsoft.Office.Interop.Word;
 
 namespace pr19_1
 {
@@ -19,8 +23,8 @@ namespace pr19_1
             InitializeComponent();
             GeneralDataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             GeneralDataGridView.RowHeadersWidth = 150;
-
-                }
+            
+        }
         ///<summary>
         /// функция заполнения первого столбца таблицы фамилиями студентов из файла
         /// </summary>
@@ -127,22 +131,9 @@ namespace pr19_1
 
         }
 
-        private void FillButton_Click(object sender, EventArgs e, DataGridWiewRow row)
-        {
-            
-        }
         public int N, M;
-
-        private void AvarageButton_Click(object sender, EventArgs e)
-        {
-            for (int j = 0; j < M; j++)
-            {
-
-                GeneralDataGridView.Rows[i].Cells[j].Value
-
-
-            }
-        }
+        private int i;
+        private int j;
 
         private void FillButton_Click(object sender, EventArgs e)
         {
@@ -190,5 +181,126 @@ namespace pr19_1
                 }
 
         }
+
+        private void ClearButton_Click(object sender, EventArgs e)
+        {
+            for (int i = 0; i < N; i++)
+            {
+                for (int j = 0; j < M; j++)
+                {
+
+                    GeneralDataGridView.Rows[i].Cells[j].Value = null;
+
+
+                }
+
+            }
+        }
+
+        double sredbal;
+
+private void sred()
+        { 
+        double sum = 0;
+        GeneralDataGridView.Rows[N].HeaderCell.Value = "средний балл: ";
+            for (int j = 0; j<M ; j++)
+            {
+                sum = 0;
+
+                for (int i = 0; i<GeneralDataGridView.Rows.Count - 1; i++)
+                {
+                    sum += Convert.ToDouble(GeneralDataGridView.Rows[i].Cells[0].Value);
+                }
+    double sredbal = sum / (GeneralDataGridView.Rows.Count - 1);
+    //   MessageBox.Show(i.ToString());
+    GeneralDataGridView.Rows[N].Cells[j].Value = sredbal;
+            }
+}
+
+private void AvarageButton_Click(object sender, EventArgs e)
+        {
+          sred();   
+        }
+
+       
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            chart1.Series.Clear();
+            chart1.ChartAreas.Clear();
+
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            chart1.ChartAreas.Add(chartArea);
+
+            System.Windows.Forms.DataVisualization.Charting.Series series = new System.Windows.Forms.DataVisualization.Charting.Series("Средний балл по предметам: ");
+            series.ChartType = SeriesChartType.Column;
+
+
+            for(int i=0;i<M;i++)
+            series.Points.AddXY(GeneralDataGridView.Columns[i].HeaderText, GeneralDataGridView.Rows[N].Cells[i].Value);
+
+
+            series.Color = Color.Fuchsia;
+            series.BackHatchStyle = ChartHatchStyle.DarkDownwardDiagonal;
+
+            chart1.Series.Add(series);
+
+            chart1.ChartAreas[0].AxisX.Title = "Предметы";
+            chart1.ChartAreas[0].AxisY.Title = "Оценки";
+
+            System.Windows.Forms.DataVisualization.Charting.Chart chart = new System.Windows.Forms.DataVisualization.Charting.Chart();
+            chart.Dock = DockStyle.Fill;
+            this.Controls.Add(chart);
+            //string subjectName = GeneralDataGridView.Columns[j].HeaderText;
+            //AvgChart.Series[0].Points.AddXY(subjectName, sredbal);
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+          Word.Application wordApp = new Word.Application();
+           wordApp.Visible = true;
+            Word.Document doc = wordApp.Documents.Add();
+
+            int rows = GeneralDataGridView.Rows.Count;
+            int cols = GeneralDataGridView.Columns.Count;
+
+            Word.Table table = doc.Tables.Add(doc.Range(0, 0), rows, cols);
+            table.Borders.Enable = 1;
+
+            for (int j = 0; j < cols; j++)
+                table.Cell(1, j + 1).Range.Text = GeneralDataGridView.Columns[j].HeaderText;
+
+            for (int i = 0; i < GeneralDataGridView.Rows.Count; i++)
+                for (int j = 0; j < cols; j++)
+                    table.Cell(i + 2, j + 1).Range.Text =
+                        GeneralDataGridView.Rows[i].Cells[j].Value?.ToString();
+        }
+        
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            var application = new Excel.Application();
+            application.SheetsInNewWorkbook = 1;
+            Excel.Workbook workbook = application.Workbooks.Add(Type.Missing);
+            Excel.Worksheet worksheet = application.Worksheets.Item[1];
+            worksheet.Name = "успеваемость";
+            worksheet.Cells[1,1] = GeneralDataGridView.Columns[0].HeaderCell.Value;
+            worksheet.Cells[1,2] = GeneralDataGridView.Columns[1].HeaderCell.Value;
+            worksheet.Cells[1,3] = GeneralDataGridView.Columns[2].HeaderCell.Value;
+            worksheet.Cells[1,4] = GeneralDataGridView.Columns[3].HeaderCell.Value;
+
+
+            for (int j = 2; j < N; j++)
+            {
+                worksheet.Cells[j, 1] = GeneralDataGridView.Rows[j].HeaderCell.Value;
+                worksheet.Cells[j, 2] = GeneralDataGridView[0, j - 2].Value;
+                worksheet.Cells[j, 3] = GeneralDataGridView[1, j - 2].Value;
+                worksheet.Cells[j, 4] = GeneralDataGridView[2, j - 2].Value;
+                worksheet.Cells[j, 5] = GeneralDataGridView[3, j - 2].Value;
+
+            }
+            application.Visible = true;
+        }
+
     }
 }

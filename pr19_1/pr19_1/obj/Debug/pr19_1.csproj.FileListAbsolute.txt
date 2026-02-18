@@ -8,3 +8,5 @@ X:\МДК 01.01\практические работы\pr19_1\pr19_1\obj\Debug\pr
 X:\МДК 01.01\практические работы\pr19_1\pr19_1\obj\Debug\pr19_1.csproj.CoreCompileInputs.cache
 X:\МДК 01.01\практические работы\pr19_1\pr19_1\obj\Debug\pr19_1.exe
 X:\МДК 01.01\практические работы\pr19_1\pr19_1\obj\Debug\pr19_1.pdb
+X:\МДК 01.01\практические работы\pr19_1\pr19_1\obj\Debug\Interop.Office.dll
+X:\МДК 01.01\практические работы\pr19_1\pr19_1\obj\Debug\pr19_1.csproj.ResolveComReference.cache
